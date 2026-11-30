@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Library Books · Web App</title>
+  <!-- Font Awesome for icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+    }
+
+    body {
+      background: linear-gradient(145deg, #f8f4ed 0%, #e8e0d5 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+
+    /* main card */
+    .library-app {
+      max-width: 1200px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-radius: 2.5rem;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35), 
+                  inset 0 1px 2px rgba(255, 255, 255, 0.7);
+      padding: 2rem 2rem 2.2rem;
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      transition: all 0.2s ease;
+    }
+
+    /* header */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2rem;
+    }
+
+    .title-section {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    .title-section i {
+      font-size: 2.5rem;
+      color: #4a3b2f;
+      background: #e6d9cc;
+      padding: 0.6rem;
+      border-radius: 1.4rem;
+      box-shadow: inset -2px -2px 4px rgba(0,0,0,0.05), inset 2px 2px 6px white;
+    }
+
+    .title-section h1 {
+      font-size: 2rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: #2e241c;
+      line-height: 1.2;
+    }
+
+    .title-section span {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 400;
+      color: #6b5a4b;
+      letter-spacing: 0.02em;
+      margin-top: 0.1rem;
+    }
+
+    /* stats */
+    .stats {
+      display: flex;
+      gap: 1.2rem;
+      background: #d9cfc0;
+      padding: 0.7rem 1.6rem;
+      border-radius: 3rem;
+      box-shadow: inset 1px 1px 4px rgba(255,255,255,0.8), inset -2px -2px 6px rgba(0,0,0,0.05), 0 6px 12px rgba(0,0,0,0.08);
+      color: #3b2f26;
+      font-weight: 500;
+    }
+
+    .stats i {
+      margin-right: 0.4rem;
+      color: #5c4b3a;
+    }
+
+    .stats .stat-item {
+      display: flex;
+      align-items: center;
+      font-size: 1.05rem;
+    }
+
+    .stats .stat-item:first-child {
+      padding-right: 1rem;
+      border-right: 1px solid #b8aa9a;
+    }
+
+    /* toolbar: search + add */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 2.2rem;
+    }
+
+    .search-wrapper {
+      position: relative;
+      flex: 1 1 280px;
+    }
+
+    .search-wrapper i {
+      position: absolute;
+      left: 1.2rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #7d6b5a;
+      font-size: 1.1rem;
+    }
+
+    .search-wrapper input {
+      width: 100%;
+      padding: 0.9rem 1rem 0.9rem 3rem;
+      border: none;
+      background: #f3ede5;
+      border-radius: 3rem;
+      font-size: 1rem;
+      color: #2e241c;
+      box-shadow: inset 2px 2px 6px rgba(0,0,0,0.03), inset -2px -2px 6px white, 0 4px 10px rgba(0,0,0,0.02);
+      outline: 2px solid transparent;
+      transition: all 0.2s;
+    }
+
+    .search-wrapper input:focus {
+      outline: 2px solid #b8a28b;
+      background: #fffcf8;
+    }
+
+    .search-wrapper input::placeholder {
+      color: #9b8b7b;
+      font-style: italic;
+    }
+
+    .btn-add {
+      background: #4a3b2f;
+      color: white;
+      border: none;
+      padding: 0.9rem 1.8rem;
+      border-radius: 3rem;
+      font-size: 1rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      cursor: pointer;
+      box-shadow: 0 8px 16px -4px rgba(74, 59, 47, 0.4), 0 2px 4px rgba(0,0,0,0.1);
+      transition: all 0.2s ease;
+      white-space: nowrap;
+      border: 1px solid #5e4d3d;
+    }
+
+    .btn-add i {
+      font-size: 1rem;
+    }
+
+    .btn-add:hover {
+      background: #2f241c;
+      transform: scale(1.02);
+      box-shadow: 0 12px 20px -6px rgba(74, 59, 47, 0.5);
+    }
+
+    .btn-add:active {
+      transform: scale(0.98);
+    }
+
+    /* book grid */
+    .book-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 1.8rem;
+      min-height: 200px;
+    }
+
+    /* book card */
+    .book-card {
+      background: #fffcf8;
+      border-radius: 1.6rem;
+      padding: 1.5rem 1.3rem 1.2rem;
+      box-shadow: 0 10px 20px -8px rgba(0,0,0,0.15), 0 2px 6px rgba(0,0,0,0.02);
+      border: 1px solid #ede5db;
+      transition: transform 0.2s, box-shadow 0.2s;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      backdrop-filter: blur(4px);
+    }
+
+    .book-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 24px 30px -12px rgba(0,0,0,0.25), 0 4px 10px rgba(0,0,0,0.05);
+      border-color: #d6cbbc;
+    }
+
+    .book-icon {
+      font-size: 2.2rem;
+      color: #baa28b;
+      margin-bottom: 0.5rem;
+    }
+
+    .book-title {
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: #2b221c;
+      line-height: 1.3;
+      margin-bottom: 0.3rem;
+      word-break: break-word;
+    }
+
+    .book-author {
+      font-size: 0.9rem;
+      color: #6d5f51;
+      margin-bottom: 0.6rem;
+      font-style: italic;
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .book-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 0.5rem;
+      font-size: 0.85rem;
+      color: #5b4d40;
+      border-top: 1px dashed #ddd2c5;
+      padding-top: 0.8rem;
+      margin-top: auto;
+    }
+
+    .book-year {
+      background: #eae1d7;
+      padding: 0.2rem 0.7rem;
+      border-radius: 2rem;
+      font-weight: 500;
+      font-size: 0.8rem;
+      letter-spacing: 0.01em;
+    }
+
+    .delete-btn {
+      background: transparent;
+      border: none;
+      color: #b35e4b;
+      font-size: 1rem;
+      cursor: pointer;
+      padding: 0.3rem 0.5rem;
+      border-radius: 2rem;
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .delete-btn i {
+      pointer-events: none;
+    }
+
+    .delete-btn:hover {
+      background: #f3e0db;
+      color: #a1432e;
+      transform: scale(1.1);
+    }
+
+    /* empty state */
+    .empty-message {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 3rem 1rem;
+      background: #ece3d9;
+      border-radius: 2rem;
+      color: #6b5b4b;
+      font-size: 1.2rem;
+      border: 2px dashed #cfc1b2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    .empty-message i {
+      font-size: 2.8rem;
+      color: #b29d89;
+    }
+
+    /* footer / small note */
+    .footer-note {
+      text-align: right;
+      font-size: 0.8rem;
+      color: #a09181;
+      margin-top: 0.5rem;
+      border-top: 1px solid #e3d9cf;
+      padding-top: 1.2rem;
+    }
+
+    /* responsive */
+    @media (max-width: 550px) {
+      .library-app {
+        padding: 1.5rem 1.2rem;
+      }
+      .title-section h1 {
+        font-size: 1.6rem;
+      }
+      .stats {
+        padding: 0.5rem 1rem;
+        font-size: 0.9rem;
+      }
+      .btn-add {
+        padding: 0.8rem 1.2rem;
+      }
+      .book-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="library-app">
+    <!-- Header -->
+    <div class="header">
+      <div class="title-section">
+        <i class="fas fa-book-open"></i>
+        <div>
+          <h1>Library<span>Book collection</span></h1>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="stat-item"><i class="fas fa-book"></i> <span id="bookCount">0</span> books</div>
+        <div class="stat-item"><i class="fas fa-clock"></i> <span id="yearRange">—</span></div>
+      </div>
+    </div>
+
+    <!-- Toolbar: search + add button -->
+    <div class="toolbar">
+      <div class="search-wrapper">
+        <i class="fas fa-search"></i>
+        <input type="text" id="searchInput" placeholder="Search by title or author..." autocomplete="off">
+      </div>
+      <button class="btn-add" id="addBookBtn"><i class="fas fa-plus-circle"></i> Add book</button>
+    </div>
+
+    <!-- Book grid (dynamic) -->
+    <div class="book-grid" id="bookGrid"></div>
+
+    <!-- small footer -->
+    <div class="footer-note">
+      <i class="fas fa-bookmark"></i> Your personal library
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      // ---------- DATA ----------
+      // Default books (classic library feel)
+      const defaultBooks = [
+        { id: '1', title: 'The Great Gatsby', author: 'F. Scott Fitzgerald', year: 1925 },
+        { id: '2', title: 'To Kill a Mockingbird', author: 'Harper Lee', year: 1960 },
+        { id: '3', title: '1984', author: 'George Orwell', year: 1949 },
+        { id: '4', title: 'Pride and Prejudice', author: 'Jane Austen', year: 1813 },
+        { id: '5', title: 'The Hobbit', author: 'J.R.R. Tolkien', year: 1937 },
+        { id: '6', title: 'Moby-Dick', author: 'Herman Melville', year: 1851 }
+      ];
+
+      // ---------- STATE ----------
+      let books = [];            // array of book objects
+      let filteredBooks = [];    // after search filter
+      let searchQuery = '';
+
+      // DOM elements
+      const bookGrid = document.getElementById('bookGrid');
+      const bookCountSpan = document.getElementById('bookCount');
+      const yearRangeSpan = document.getElementById('yearRange');
+      const searchInput = document.getElementById('searchInput');
+      const addBookBtn = document.getElementById('addBookBtn');
+
+      // ---------- UTILS ----------
+      // Generate unique ID (simple)
+      function generateId() {
+        return Date.now() + '-' + Math.random().toString(36).substr(2, 9);
+      }
+
+      // Get year range as string e.g., "1813 – 1960"
+      function getYearRange() {
+        if (!books.length) return '—';
+        const years = books.map(b => Number(b.year) || 0).filter(y => y > 0);
+        if (!years.length) return '—';
+        const min = Math.min(...years);
+        const max = Math.max(...years);
+        return min === max ? `${min}` : `${min} – ${max}`;
+      }
+
+      // Update stats (count + year range)
+      function updateStats() {
+        bookCountSpan.textContent = books.length;
+        yearRangeSpan.textContent = getYearRange();
+      }
+
+      // ---------- RENDER ----------
+      function renderBooks() {
+        // Apply search filter
+        const query = searchQuery.trim().toLowerCase();
+        if (query === '') {
+          filteredBooks = [...books];
+        } else {
+          filteredBooks = books.filter(book => 
+            book.title.toLowerCase().includes(query) || 
+            book.author.toLowerCase().includes(query)
+          );
+        }
+
+        // Sort by title (A-Z) for consistent feel
+        filteredBooks.sort((a, b) => a.title.localeCompare(b.title));
+
+        // Update stats based on full books collection (not filtered) – better UX
+        updateStats();
+
+        // Empty state (no books at all OR no matches)
+        if (books.length === 0) {
+          bookGrid.innerHTML = `
+            <div class="empty-message">
+              <i class="fas fa-book"></i>
+              <span>Your library is empty.</span>
+              <span style="font-size:0.95rem;">Click "Add book" to start your collection.</span>
+            </div>
+          `;
+          return;
+        }
+
+        if (filteredBooks.length === 0) {
+          bookGrid.innerHTML = `
+            <div class="empty-message">
+              <i class="fas fa-search"></i>
+              <span>No books match "${searchQuery}".</span>
+              <span style="font-size:0.95rem;">Try a different title or author.</span>
+            </div>
+          `;
+          return;
+        }
+
+        // Build cards
+        const cardsHTML = filteredBooks.map(book => {
+          // Shorten title if too long? No, let CSS handle it.
+          const safeTitle = escapeHtml(book.title);
+          const safeAuthor = escapeHtml(book.author);
+          const yearDisplay = book.year ? book.year : '—';
+          return `
+            <div class="book-card" data-id="${book.id}">
+              <div class="book-icon"><i class="fas fa-book"></i></div>
+              <div class="book-title">${safeTitle}</div>
+              <div class="book-author"><i class="fas fa-pen-fancy" style="font-size:0.7rem;"></i> ${safeAuthor}</div>
+              <div class="book-meta">
+                <span class="book-year"><i class="far fa-calendar-alt" style="margin-right:0.2rem;"></i> ${yearDisplay}</span>
+                <button class="delete-btn" data-id="${book.id}" title="Remove book"><i class="fas fa-trash-alt"></i></button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        bookGrid.innerHTML = cardsHTML;
+
+        // Attach delete event listeners to all delete buttons (event delegation could be used, but direct is fine)
+        document.querySelectorAll('.delete-btn').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const id = btn.getAttribute('data-id');
+            deleteBookById(id);
+          });
+        });
+      }
+
+    // helper to escape HTML (prevents XSS)
+    function escapeHtml(text) {
+      if (!text) return '';
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+      // ---------- CRUD OPERATIONS ----------
+      function deleteBookById(id) {
+        books = books.filter(book => book.id !== id);
+        renderBooks();
+      }
+
+      function addBook() {
+        // Use prompts for simplicity, but we can make it nicer with modals? 
+        // Prompt is fine for a demo, but let's add validation.
+        const title = prompt('Enter book title:');
+        if (title === null) return; // cancelled
+        const trimmedTitle = title.trim();
+        if (trimmedTitle === '') {
+          alert('Title cannot be empty.');
+          return;
+        }
+
+        const author = prompt('Enter author name:');
+        if (author === null) return;
+        const trimmedAuthor = author.trim();
+        if (trimmedAuthor === '') {
+          alert('Author cannot be empty.');
+          return;
+        }
+
+        const yearInput = prompt('Enter publication year (optional):');
+        // if user cancelled, we still keep the book, just no year
+        let year = null;
+        if (yearInput !== null) {
+          const trimmedYear = yearInput.trim();
+          if (trimmedYear !== '') {
+            const parsedYear = Number(trimmedYear);
+            if (!isNaN(parsedYear) && parsedYear > 0 && parsedYear < 3000) {
+              year = parsedYear;
+            } else {
+              alert('Invalid year. It will be left empty.');
+            }
+          }
+        }
+
+        const newBook = {
+          id: generateId(),
+          title: trimmedTitle,
+          author: trimmedAuthor,
+          year: year || null,
+        };
+
+        books.push(newBook);
+        renderBooks();
+        // Clear search if it was set, so the new book is visible? Optional.
+        // But we keep search as is; might hide the book if it doesn't match.
+        // Better: keep it but maybe clear? I'll leave it, user can clear.
+        // However if search is active and new book doesn't match, it won't appear. Let's clear search to avoid confusion.
+        if (searchQuery.trim() !== '') {
+          searchInput.value = '';
+          searchQuery = '';
+          // Re-render already happened, but we need to re-render after clearing search.
+          // Actually renderBooks reads searchQuery variable. So set it then call render.
+          searchQuery = '';
+          renderBooks();
+        }
+      }
+
+      // ---------- SEARCH HANDLER ----------
+      function handleSearch(e) {
+        searchQuery = e.target.value;
+        renderBooks();
+      }
+
+      // ---------- INITIALIZATION ----------
+      function init() {
+        // Load from localStorage? For now, use default books but check if we have saved data.
+        const stored = localStorage.getItem('library_books');
+        if (stored) {
+          try {
+            const parsed = JSON.parse(stored);
+            if (Array.isArray(parsed) && parsed.length) {
+              books = parsed;
+            } else {
+              books = [...defaultBooks];
+            }
+          } catch (e) {
+            books = [...defaultBooks];
+          }
+        } else {
+          books = [...defaultBooks];
+        }
+
+        // Ensure each book has an id (if loaded from storage and missing id, add one)
+        books = books.map(book => {
+          if (!book.id) {
+            return { ...book, id: generateId() };
+          }
+          return book;
+        });
+
+        // Save to localStorage whenever books change (using a mutation observer? simpler: wrap render)
+        // We'll override renderBooks to also save. Better: use a function that saves.
+        const originalRender = renderBooks;
+        renderBooks = function() {
+          originalRender.call(this);
+          // save after render
+          localStorage.setItem('library_books', JSON.stringify(books));
+        };
+
+        // Initial render
+        renderBooks();
+
+        // Event listeners
+        searchInput.addEventListener('input', handleSearch);
+        addBookBtn.addEventListener('click', addBook);
+
+        // Add some extra: pressing Enter on search does nothing special, but fine.
+      }
+
+      // Start the app
+      init();
+    })();
+  </script>
+</body>
+</html>
